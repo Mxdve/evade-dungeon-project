@@ -243,6 +243,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 36757c53ef541704187f71967ac88a83, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeyPickup
+  isCursed: 0
 --- !u!1 &4244475214181874111
 GameObject:
   m_ObjectHideFlags: 0

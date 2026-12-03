@@ -76,11 +76,13 @@ namespace StarterAssets
 		private float _jumpTimeoutDelta;
 		private float _fallTimeoutDelta;
 
+        public bool MovementFrozen { get; private set; } = false;
+
 
 #if ENABLE_INPUT_SYSTEM
 		private PlayerInput _playerInput;
 #endif
-		private CharacterController _controller;
+        private CharacterController _controller;
 		private StarterAssetsInputs _input;
 		private GameObject _mainCamera;
 
@@ -169,8 +171,17 @@ namespace StarterAssets
 
 		private void Move()
 		{
-			// set target speed based on move speed, sprint speed and if sprint is pressed
-			float targetSpeed = _input.sprint ? SprintSpeed : MoveSpeed;
+            if (MovementFrozen)
+            {
+                _controller.Move(
+                    new Vector3(0f, _verticalVelocity, 0f) * Time.deltaTime
+                );
+
+                return;
+            }
+
+            // set target speed based on move speed, sprint speed and if sprint is pressed
+            float targetSpeed = _input.sprint ? SprintSpeed : MoveSpeed;
 
 			if (_input.move.y > 0)
 			{
@@ -336,5 +347,33 @@ namespace StarterAssets
 
 			Debug.Log("Speed returned to normal!");
 		}
-	}
-}
+
+        public void ApplyPermanentSpeedUpgrade(float amount)
+        {
+            MoveSpeed += amount;
+            SprintSpeed += amount;
+            MaxMomentumSpeed += amount;
+
+            // Update the original values so temporary effects
+            // still return to the upgraded speed.
+            originalMoveSpeed += amount;
+            originalSprintSpeed += amount;
+            originalMaxMomentumSpeed += amount;
+
+            Debug.Log("Permanent speed upgrade purchased!");
+        }
+
+        public void SetMovementFrozen(bool frozen)
+        {
+            MovementFrozen = frozen;
+
+            if (frozen)
+            {
+                _input.move = Vector2.zero;
+                _input.jump = false;
+                _input.sprint = false;
+                _momentumBonus = 0f;
+            }
+        }
+    }
+    }

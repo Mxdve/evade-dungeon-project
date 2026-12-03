@@ -1,10 +1,19 @@
+
 using UnityEngine;
 
 public class WarehouseGenerator : MonoBehaviour
 {
     public GameObject[] templates;
 
+    // Stores the currently generated warehouse.
+    public GameObject currentWarehouse;
+
     private void Start()
+    {
+        GenerateWarehouse();
+    }
+
+    public void GenerateWarehouse()
     {
         int index =
             Random.Range(
@@ -12,11 +21,16 @@ public class WarehouseGenerator : MonoBehaviour
                 templates.Length
             );
 
-        Instantiate(
+        currentWarehouse = Instantiate(
             templates[index],
-            //templates[5],
             Vector3.zero,
-            Quaternion.identity
+            Quaternion.identity,
+            transform
+        );
+
+        Debug.Log(
+            "Generated warehouse: " +
+            templates[index].name
         );
     }
 }

@@ -31,8 +31,17 @@ public class TemplateRoomFiller : MonoBehaviour
     private List<Transform> extraRoomSpots =
         new List<Transform>();
 
-    IEnumerator Start()
+    private IEnumerator Start()
     {
+        yield return GenerateRooms();
+    }
+
+    public IEnumerator GenerateRooms()
+    {
+        GenerationComplete = false;
+
+        extraRoomSpots.Clear();
+
         yield return null;
 
         PlaceBathrooms();
@@ -40,6 +49,16 @@ public class TemplateRoomFiller : MonoBehaviour
         FillSpecialRooms();
 
         GenerationComplete = true;
+
+        Debug.Log("Warehouse room generation complete!");
+    }
+
+    Transform GetWarehouseParent()
+    {
+        WarehouseGenerator generator =
+            GetComponent<WarehouseGenerator>();
+
+        return generator.currentWarehouse.transform;
     }
 
     void FillRegularRooms()
@@ -153,7 +172,8 @@ public class TemplateRoomFiller : MonoBehaviour
             GameObject spawnedRoom = Instantiate(
                 roomPool[i],
                 t.position,
-                roomRotation
+                roomRotation,
+                GetWarehouseParent()
             );
 
             // Random chance to spawn a treasure chest.
@@ -167,7 +187,8 @@ public class TemplateRoomFiller : MonoBehaviour
                     Instantiate(
                         treasureChest,
                         treasureSpawn.position,
-                        treasureSpawn.rotation
+                        treasureSpawn.rotation,
+                        spawnedRoom.transform
                     );
                 }
                 else
@@ -219,14 +240,16 @@ public class TemplateRoomFiller : MonoBehaviour
         Instantiate(
             mailRoom,
             specialTemplates[0].transform.position,
-            specialTemplates[0].transform.rotation
+            specialTemplates[0].transform.rotation,
+            GetWarehouseParent()
         );
 
         // Place ConveyorRoom in the second placeholder.
         Instantiate(
             conveyorRoom,
             specialTemplates[1].transform.position,
-            specialTemplates[1].transform.rotation
+            specialTemplates[1].transform.rotation,
+            GetWarehouseParent()
         );
 
         // Remove the original placeholders.
@@ -315,7 +338,8 @@ public class TemplateRoomFiller : MonoBehaviour
                     0,
                     rotationY,
                     0
-                )
+                ),
+                GetWarehouseParent()
             );
 
             Debug.Log(

@@ -799,6 +799,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: RoomTemplate2
       objectReference: {fileID: 0}
+    - target: {fileID: 8276939438531066751, guid: 442348127db210345a0b668ef29b9fd3, type: 3}
+      propertyPath: m_Layer
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8276939438531066751, guid: 442348127db210345a0b668ef29b9fd3, type: 3}
+      propertyPath: m_TagString
+      value: OrbSpawn
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1542,6 +1550,10 @@ PrefabInstance:
     - target: {fileID: 4146062159542686456, guid: e9512296d11f061419e99d01cd30b43c, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6500296103089458202, guid: e9512296d11f061419e99d01cd30b43c, type: 3}
+      propertyPath: portalEndingManager
+      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

@@ -10,6 +10,10 @@ public class NextBot : MonoBehaviour
     public float detectionRange = 25f;
     public float investigationDuration = 5f;
 
+    [Header("Searching")]
+    public float searchRadius = 8f;
+    public int searchPointCount = 4;
+
     [Header("Wandering")]
     public float wanderRadius = 20f;
     public float wanderSpeed = 5f;
@@ -18,6 +22,8 @@ public class NextBot : MonoBehaviour
     public float chaseSpeed = 12f;
     public float acceleration = 18f;
     public float turnSpeed = 5f;
+    private float speedMultiplier = 1f;
+    private float floorSpeedMultiplier = 1f;
 
     [Header("Obstacle Avoidance")]
     public float obstacleCheckDistance = 2.5f;
@@ -59,6 +65,8 @@ public class NextBot : MonoBehaviour
 
     private Vector3 lastKnownPlayerPosition;
     private float investigationTimer;
+    private Vector3 investigationCenter;
+    private int searchPointsRemaining;
 
     private void Start()
     {
@@ -97,7 +105,14 @@ public class NextBot : MonoBehaviour
 
             investigationTimer = investigationDuration;
 
-            SetPath(lastKnownPlayerPosition);
+            // Remember the center of the search area.
+            investigationCenter = lastKnownPlayerPosition;
+
+            // Set how many nearby locations to investigate.
+            searchPointsRemaining = searchPointCount;
+
+            // First, travel to the player's last known position.
+            SetPath(investigationCenter);
         }
 
         pathUpdateTimer -= Time.deltaTime;
@@ -108,12 +123,23 @@ public class NextBot : MonoBehaviour
         {
             investigationTimer -= Time.deltaTime;
 
-            if (investigationTimer <= 0f ||
-                (hasDestination &&
-                Vector3.Distance(rb.position, targetPosition) < 1.5f))
+            if (investigationTimer <= 0f)
             {
                 currentState = BotState.Wander;
                 PickRandomDestination();
+            }
+            else if (hasDestination &&
+                Vector3.Distance(rb.position, targetPosition) < 1.5f)
+            {
+                if (searchPointsRemaining > 0)
+                {
+                    PickInvestigationPoint();
+                }
+                else
+                {
+                    currentState = BotState.Wander;
+                    PickRandomDestination();
+                }
             }
         }
 
@@ -187,6 +213,8 @@ public class NextBot : MonoBehaviour
         float speed = currentState == BotState.Chase
             ? chaseSpeed
             : wanderSpeed;
+
+        speed *= speedMultiplier * floorSpeedMultiplier;
 
         // Slow down slightly when approaching a corner.
         if (currentCorner < corners.Length - 1)
@@ -368,6 +396,38 @@ public class NextBot : MonoBehaviour
         }
     }
 
+    private void PickInvestigationPoint()
+    {
+        for (int i = 0; i < 10; i++)
+        {
+            Vector3 randomDirection =
+                Random.insideUnitSphere * searchRadius;
+
+            randomDirection += investigationCenter;
+
+            NavMeshHit hit;
+
+            if (NavMesh.SamplePosition(
+                randomDirection,
+                out hit,
+                searchRadius,
+                NavMesh.AllAreas))
+            {
+                SetPath(hit.position);
+
+                if (hasDestination)
+                {
+                    searchPointsRemaining--;
+                }
+
+                return;
+            }
+        }
+
+        // Couldn't find a suitable search location.
+        searchPointsRemaining = 0;
+    }
+
     private bool CanSeePlayer()
     {
         if (player == null)
@@ -489,6 +549,17 @@ public class NextBot : MonoBehaviour
 
     private void OnCollisionEnter(Collision collision)
     {
+        // Check whether we collided with a normal door.
+        NormalDoor door =
+            collision.collider.GetComponentInParent<NormalDoor>();
+
+        if (door != null)
+        {
+            // Open the door using the NextBot's position.
+            door.Open(transform.position);
+        }
+
+        // Check whether we collided with the player.
         CharacterController playerController =
             collision.collider.GetComponentInParent<CharacterController>();
 
@@ -503,179 +574,25 @@ public class NextBot : MonoBehaviour
             }
         }
     }
-}
 
-
-
-// OLD NEXTBOT LOGIC.
-
-/*using UnityEngine;
-using UnityEngine.AI;
-
-public class NextBot : MonoBehaviour
-{
-    public Transform player;
-
-    [Header("Detection")]
-    public float detectionRange = 25f;
-
-    [Header("Wandering")]
-    public float wanderRadius = 20f;
-
-    private NavMeshAgent agent;
-
-    private enum BotState
+    public void DoubleSpeed()
     {
-        Wander,
-        Chase
-    }
+        speedMultiplier *= 2f;
 
-    private BotState currentState;
-
-    private void Start()
-    {
-        agent = GetComponent<NavMeshAgent>();
         Debug.Log(
-        "On NavMesh: " +
-        agent.isOnNavMesh
-    );
-
-        currentState = BotState.Wander;
-
-        PickRandomDestination();
-    }
-
-    private void Update()
-    {
-        if (agent == null || !agent.enabled || !agent.isOnNavMesh)
-        {
-            return;
-        }
-
-        bool canSeePlayer = CanSeePlayer();
-
-        if (canSeePlayer)
-        {
-            currentState = BotState.Chase;
-        }
-
-        switch (currentState)
-        {
-            case BotState.Wander:
-
-                if (
-                    !agent.pathPending &&
-                    agent.remainingDistance < 1f
-                )
-                {
-                    PickRandomDestination();
-                }
-
-                break;
-
-            case BotState.Chase:
-
-                if (canSeePlayer)
-                {
-                    agent.SetDestination(
-                        player.position
-                    );
-                }
-                else
-                {
-                    currentState = BotState.Wander;
-
-                    PickRandomDestination();
-                }
-
-                break;
-        }
-    }
-
-    private bool CanSeePlayer()
-    {
-        if (player == null)
-            return false;
-
-        Vector3 origin =
-            transform.position + Vector3.up * 1f;
-
-        Vector3 target =
-            player.position + Vector3.up * 1f;
-
-        Vector3 direction =
-            target - origin;
-
-        float distance = direction.magnitude;
-
-        if (distance > detectionRange)
-            return false;
-
-        direction.Normalize();
-
-        // Find everything the ray hits.
-        RaycastHit[] hits = Physics.RaycastAll(
-            origin,
-            direction,
-            distance
+            gameObject.name +
+            " speed doubled! New multiplier: " +
+            speedMultiplier
         );
-
-        // Sort hits from closest to farthest.
-        System.Array.Sort(
-            hits,
-            (a, b) => a.distance.CompareTo(b.distance)
-        );
-
-        foreach (RaycastHit hit in hits)
-        {
-            // Ignore the Nextbot's own colliders.
-            if (
-                hit.collider.transform == transform ||
-                hit.collider.transform.IsChildOf(transform)
-            )
-            {
-                continue;
-            }
-
-            // Check whether the hit belongs to the player.
-            bool isPlayer =
-                hit.collider.transform == player ||
-                hit.collider.transform.IsChildOf(player) ||
-                player.IsChildOf(hit.collider.transform);
-
-            if (isPlayer)
-                return true;
-
-            // Something else is blocking the player's visibility.
-            return false;
-        }
-
-        return false;
     }
 
-    private void PickRandomDestination()
+    public void ResetSpeed()
     {
-        Vector3 randomDirection =
-            Random.insideUnitSphere *
-            wanderRadius;
-
-        randomDirection +=
-            transform.position;
-
-        NavMeshHit hit;
-
-        if (
-            NavMesh.SamplePosition(
-                randomDirection,
-                out hit,
-                wanderRadius,
-                NavMesh.AllAreas
-            )
-        )
-        {
-            agent.SetDestination(
-                hit.position
-            );
-        }
+        speedMultiplier = 1f;
     }
-}*/
+
+    public void SetFloorSpeedMultiplier(float multiplier)
+    {
+        floorSpeedMultiplier = multiplier;
+    }
+}

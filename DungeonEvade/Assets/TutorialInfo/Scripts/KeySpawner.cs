@@ -1,3 +1,4 @@
+
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -6,9 +7,14 @@ public class KeySpawner : MonoBehaviour
 {
     [Header("Key Settings")]
     public GameObject keyPrefab;
-    public int keysToSpawn = 5;
+    public int normalKeysToSpawn = 5;
 
     private IEnumerator Start()
+    {
+        yield return SpawnKeys();
+    }
+
+    public IEnumerator SpawnKeys()
     {
         TemplateRoomFiller roomFiller =
             FindObjectOfType<TemplateRoomFiller>();
@@ -27,65 +33,34 @@ public class KeySpawner : MonoBehaviour
         // Wait one extra frame for generated rooms.
         yield return null;
 
+        // Determine the current game mode.
+        MainMenuManager menuManager =
+            FindObjectOfType<MainMenuManager>();
 
-        // ==========================================
-        // TEST MODE: SPAWN ALL KEYS IN EXIT ROOM
-        // ==========================================
+        bool isChaosMode =
+            menuManager != null &&
+            menuManager.SelectedMode == GameMode.Chaos;
 
-        /*Transform testSpawnFolder = null;
+        // Determine the number of cursed keys.
+        ChaosFloorManager floorManager =
+            FindObjectOfType<ChaosFloorManager>();
 
+        int cursedKeysToSpawn = 0;
+
+        if (isChaosMode && floorManager != null)
+        {
+            cursedKeysToSpawn =
+                Mathf.Max(0, floorManager.CurrentFloor - 1);
+        }
+
+        int totalKeysToSpawn =
+            normalKeysToSpawn + cursedKeysToSpawn;
+
+        // Find all eligible room spawn folders.
         Transform[] allObjects =
             FindObjectsOfType<Transform>();
 
-        foreach (Transform obj in allObjects)
-        {
-            if (obj.name == "TestSpawns")
-            {
-                testSpawnFolder = obj;
-                break;
-            }
-        }
-
-        if (testSpawnFolder == null)
-        {
-            Debug.LogError("TestSpawns folder not found!");
-            yield break;
-        }
-
-        int spawnedKeys = 0;
-
-        foreach (Transform spawnPoint in testSpawnFolder)
-        {
-            if (spawnedKeys >= keysToSpawn)
-                break;
-
-            Instantiate(
-                keyPrefab,
-                spawnPoint.position,
-                spawnPoint.rotation
-            );
-
-            Debug.Log("TEST KEY SPAWNED AT: " + spawnPoint.name);
-
-            spawnedKeys++;
-        }
-
-        Debug.Log("TEST MODE: Spawned " + spawnedKeys + " keys.");
-
-        yield break;*/
-
-
-        
-        // ==========================================
-        // NORMAL MODE: RANDOM KEY SPAWNING
-        // ==========================================
-
-        // Find all generated rooms
-        Transform[] allObjects =
-            FindObjectsOfType<Transform>();
-
-        List<Transform> rooms =
-            new List<Transform>();
+        List<Transform> rooms = new List<Transform>();
 
         foreach (Transform obj in allObjects)
         {
@@ -99,20 +74,24 @@ public class KeySpawner : MonoBehaviour
                     continue;
                 }
 
-                rooms.Add(obj);
+                if (obj.childCount > 0)
+                {
+                    rooms.Add(obj);
+                }
             }
         }
 
-        if (rooms.Count < keysToSpawn)
+        if (rooms.Count < totalKeysToSpawn)
         {
             Debug.LogError(
                 "Not enough rooms with key spawn points! Found: "
-                + rooms.Count
+                + rooms.Count + ", needed: " + totalKeysToSpawn
             );
 
             yield break;
         }
 
+        // Shuffle rooms randomly.
         for (int i = 0; i < rooms.Count; i++)
         {
             int randomIndex = Random.Range(i, rooms.Count);
@@ -122,7 +101,17 @@ public class KeySpawner : MonoBehaviour
             rooms[randomIndex] = temp;
         }
 
-        for (int i = 0; i < keysToSpawn; i++)
+        WarehouseGenerator generator =
+            FindObjectOfType<WarehouseGenerator>();
+
+        if (generator == null || generator.currentWarehouse == null)
+        {
+            Debug.LogError("WarehouseGenerator or current warehouse missing!");
+            yield break;
+        }
+
+        // Spawn normal keys first.
+        for (int i = 0; i < totalKeysToSpawn; i++)
         {
             Transform spawnFolder = rooms[i];
 
@@ -140,15 +129,109 @@ public class KeySpawner : MonoBehaviour
             Transform chosenSpawn =
                 spawnPoints[Random.Range(0, spawnPoints.Count)];
 
-            Instantiate(
+            GameObject spawnedKey = Instantiate(
                 keyPrefab,
                 chosenSpawn.position,
-                chosenSpawn.rotation
+                chosenSpawn.rotation,
+                generator.currentWarehouse.transform
             );
 
+            KeyPickup keyPickup =
+                spawnedKey.GetComponent<KeyPickup>();
+
+            if (keyPickup != null)
+            {
+                keyPickup.isCursed =
+                    i >= normalKeysToSpawn;
+            }
+
             Debug.Log(
-                "Key spawned in: " + spawnFolder.parent.name
+                (i >= normalKeysToSpawn ? "CURSED" : "NORMAL")
+                + " KEY spawned in: " + spawnFolder.parent.name
             );
         }
+
+        Debug.Log(
+            "Spawned " + normalKeysToSpawn + " normal keys and "
+            + cursedKeysToSpawn + " cursed keys."
+        );
+
+
+
+
+
+
+        // Find the fixed test spawn points.
+        /*GameObject testSpawnObject = GameObject.Find("TestSpawns");
+
+        if (testSpawnObject == null)
+        {
+            Debug.LogError("TestSpawns object not found!");
+            yield break;
+        }
+
+        Transform testSpawns = testSpawnObject.transform;
+
+        if (testSpawns.childCount < normalKeysToSpawn)
+        {
+            Debug.LogError("Not enough TestSpawns points for normal keys!");
+            yield break;
+        }
+
+        // Spawn all normal keys in the Exit Room.
+        for (int i = 0; i < normalKeysToSpawn; i++)
+        {
+            Transform chosenSpawn = testSpawns.GetChild(i);
+
+            GameObject spawnedKey = Instantiate(
+                keyPrefab,
+                chosenSpawn.position,
+                chosenSpawn.rotation,
+                generator.currentWarehouse.transform
+            );
+
+            KeyPickup keyPickup = spawnedKey.GetComponent<KeyPickup>();
+
+            if (keyPickup != null)
+                keyPickup.isCursed = false;
+
+            Debug.Log("NORMAL KEY spawned at TestSpawns: " + chosenSpawn.name);
+        }
+
+        // Spawn cursed keys randomly throughout the warehouse.
+        for (int i = 0; i < cursedKeysToSpawn; i++)
+        {
+            Transform spawnFolder = rooms[i];
+
+            List<Transform> spawnPoints = new List<Transform>();
+
+            foreach (Transform point in spawnFolder)
+                spawnPoints.Add(point);
+
+            if (spawnPoints.Count == 0)
+                continue;
+
+            Transform chosenSpawn =
+                spawnPoints[Random.Range(0, spawnPoints.Count)];
+
+            GameObject spawnedKey = Instantiate(
+                keyPrefab,
+                chosenSpawn.position,
+                chosenSpawn.rotation,
+                generator.currentWarehouse.transform
+            );
+
+            KeyPickup keyPickup = spawnedKey.GetComponent<KeyPickup>();
+
+            if (keyPickup != null)
+                keyPickup.isCursed = true;
+
+            Debug.Log("CURSED KEY spawned in: " + spawnFolder.parent.name);
+        }
+
+        Debug.Log(
+            "Spawned " + normalKeysToSpawn + " normal keys and "
+            + cursedKeysToSpawn + " cursed keys."
+        );*/
     }
 }

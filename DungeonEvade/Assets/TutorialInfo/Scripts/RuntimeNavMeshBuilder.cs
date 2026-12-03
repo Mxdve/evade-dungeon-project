@@ -13,8 +13,6 @@ public class RuntimeNavMeshBuilder : MonoBehaviour
 
     private IEnumerator Start()
     {
-        Debug.Log("NavMesh builder started.");
-
         surface = GetComponent<NavMeshSurface>();
 
         if (surface == null)
@@ -23,13 +21,19 @@ public class RuntimeNavMeshBuilder : MonoBehaviour
             yield break;
         }
 
-        // Wait until all warehouse rooms are generated.
+        yield return BuildNavMesh();
+    }
+
+    public IEnumerator BuildNavMesh()
+    {
+        NavMeshReady = false;
+
         while (!templateRoomFiller.GenerationComplete)
         {
             yield return null;
         }
 
-        // Wait one extra frame for destroyed placeholders.
+        // Wait for destroyed placeholders to disappear.
         yield return null;
 
         Debug.Log("Starting NavMesh build...");
@@ -39,7 +43,5 @@ public class RuntimeNavMeshBuilder : MonoBehaviour
         NavMeshReady = true;
 
         Debug.Log("Runtime NavMesh build finished.");
-        Debug.Log("NavMesh Data Exists: " +
-            (surface.navMeshData != null));
     }
 }

@@ -6,6 +6,8 @@ using UnityEngine.UI;
 
 public class IntroManager : MonoBehaviour
 {
+    public static bool SkipIntroOnNextLoad = false;
+
     [Header("Intro")]
     public GameObject introCanvas;
     public VideoPlayer videoPlayer;
@@ -23,6 +25,26 @@ public class IntroManager : MonoBehaviour
 
     private void Start()
     {
+        if (SkipIntroOnNextLoad)
+        {
+            SkipIntroOnNextLoad = false;
+
+            introCanvas.SetActive(false);
+
+            mainMenuCanvas.alpha = 1f;
+            mainMenuCanvas.interactable = true;
+            mainMenuCanvas.blocksRaycasts = true;
+
+            customCursor.SetActive(true);
+
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = false;
+
+            menuMusic.Play();
+
+            return;
+        }
+
         // Keep the main menu hidden.
         mainMenuCanvas.alpha = 0f;
         mainMenuCanvas.interactable = false;
