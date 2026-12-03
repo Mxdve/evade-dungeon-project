@@ -330,11 +330,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NextBot
   player: {fileID: 0}
   detectionRange: 100
+  investigationDuration: 5
   wanderRadius: 20
   wanderSpeed: 5
   chaseSpeed: 12
   acceleration: 18
   turnSpeed: 5
+  obstacleCheckDistance: 2.5
+  obstacleAvoidanceStrength: 4
+  obstacleRayHeight: 0.8
   pathUpdateRate: 0.4
   waypointDistance: 1
   stuckCheckInterval: 1

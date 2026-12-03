@@ -6,11 +6,79 @@
 
 
 
-Dungeon Evade is a 3D horror escape game set inside an abandoned warehouse. Your objective is to explore the randomly generated warehouse, collect all five keys, avoid the Nextbots chasing you, and find your way to the exit.
+Dungeon Evade is a 3D horror escape game set inside a procedurally generated warehouse. Players must explore the environment, collect keys, avoid dangerous Nextbots, and find their way to the exit.
 
 
 
-Each run can have a different warehouse layout, so you'll need to pay attention to your surroundings. Along the way, you may also come across treasure chests. Opening one can reward you with an extra life or a speed boost, but it could also trigger a trap or slow you down. Choose wisely!
+Each run features a randomized warehouse layout, making every playthrough a different experience. Throughout the warehouse, players may encounter treasure chests containing helpful rewards, such as extra lives and speed boosts, or harmful surprises, including traps and movement penalties. Players must decide whether the potential rewards are worth the risk.
+
+
+
+Dungeon Evade features two playable game modes:
+
+
+
+
+
+###### *Horror Mode*
+
+
+
+Horror Mode focuses on survival and escape. Players must collect five keys to unlock the exit while avoiding Nextbots that relentlessly pursue them. With randomized warehouse layouts, dangerous encounters, and limited lives, players must stay alert and find their way out before it's too late.
+
+
+
+
+
+###### *Chaos Mode*
+
+
+
+Chaos Mode expands on the original survival experience with randomized events, additional mechanics, and progressively challenging floors.
+
+
+
+Players must collect keys to unlock the exit and advance through increasingly unpredictable warehouse layouts. However, not all keys are safe to collect. Cursed keys introduce random effects that can significantly change gameplay, including increasing enemy difficulty, altering the player's vision, or affecting the number of enemies.
+
+
+
+Players can also discover money and special items, including the Gojo Orb, which introduces its own unique abilities and cinematic sequences. Random events, unexpected encounters, and additional challenges make every floor unpredictable.
+
+
+
+Chaos Mode is designed to keep players guessing. Not everything that happens will be helpful, and not everything is under the player's control.
+
+
+
+**PLEASE READ. IMPORTANT.**
+---
+
+
+
+Some video files used in the game exceed GitHub's 100 MB file limit and are therefore hosted externally.
+
+
+
+Download Required Video Files: 
+
+
+
+To use these files, download them and place them in:
+
+
+
+DungeonEvade/Assets/Audio/
+
+
+
+Required files: https://drive.google.com/drive/folders/1a4nlv851CKQv2BxcDcYU5y5B7ezLSjCj?usp=drive\_link
+
+
+
+* GojoOutro.mp4
+* portalendingscreen.mp4
+
+
 
 
 
