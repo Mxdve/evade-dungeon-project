@@ -58,8 +58,8 @@ Some video files used in the game exceed GitHub's 100 MB file limit and are ther
 
 
 
-Download Required Video Files:
-https://drive.google.com/drive/folders/1a4nlv851CKQv2BxcDcYU5y5B7ezLSjCj?usp=drive_link
+Download Required Video Files.
+
 
 
 
