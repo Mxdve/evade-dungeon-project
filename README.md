@@ -50,8 +50,7 @@ Chaos Mode is designed to keep players guessing. Not everything that happens wil
 
 
 
-**PLEASE READ. IMPORTANT.**
----
+## **PLEASE READ. IMPORTANT.**
 
 
 
@@ -59,7 +58,7 @@ Some video files used in the game exceed GitHub's 100 MB file limit and are ther
 
 
 
-Download Required Video Files: 
+Download Required Video Files:
 
 
 
@@ -124,6 +123,10 @@ Models and Other Assets
 
 \- Ceramic Tiles Material Pack – Sillet 3D Art.
 
+\- Cool Visual Effects - Part 1 - URP Support – The Developer
+
+\- ORBS VFX PACK – Game HUB
+
 
 
 #### Audio
@@ -151,6 +154,18 @@ The following audio clips were used in the game. Original video sources are cred
 \- https://www.youtube.com/watch?v=YNR1d5AWYXQ
 
 \- https://www.youtube.com/watch?v=DJcc4F65RBo
+
+\- https://www.youtube.com/watch?v=X5S0OjTq9kY
+
+\- https://www.youtube.com/watch?v=xy\_NKN75Jhw
+
+\- https://www.youtube.com/watch?v=iDLmYZ5HqgM
+
+\- https://www.youtube.com/watch?v=ac-aOXi88z4\&t=839s
+
+\- https://www.youtube.com/watch?v=YNSbL-Cek1c
+
+\- https://www.youtube.com/watch?v=4UEAYxGC1gE
 
 
 
